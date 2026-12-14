@@ -205,4 +205,4 @@ if (!email || password.length < 10 || password === 'change-this-password') {
   const r = await q('insert into admin_user (email, password_hash) values ($1, $2) on conflict (email) do nothing', [email, await hashPassword(password)]);
   console.log(r.rowCount ? `Admin: ${email} created.` : `Admin: ${email} already exists, password unchanged.`);
 }
-await pool.end();
+if (import.meta.main) await pool.end();

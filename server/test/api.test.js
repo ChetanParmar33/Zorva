@@ -55,6 +55,8 @@ test('uploads take only real images', async () => {
   assert.match(ok.body.url, /^\/uploads\/[0-9a-f-]{36}\.jpg$/);
   const file = await fetch(base.replace('/api', '') + ok.body.url);
   assert.equal(file.status, 200);
+  assert.equal(file.headers.get('content-type'), 'image/jpeg');
+  assert.deepEqual(Buffer.from(await file.arrayBuffer()), JPEG);
 });
 
 test('a cash on delivery order: priced by the server, tracked by number and phone', async () => {

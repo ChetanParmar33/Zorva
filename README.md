@@ -55,6 +55,25 @@ Refunds for cancelled paid orders are made from the Razorpay dashboard.
 
 ## Put it online
 
+### Netlify
+
+The root `netlify.toml` builds `client/dist`. `netlify/functions/api.mjs` runs the same Express API;
+Netlify Database persists the shop and orders, and Netlify Blobs persists uploaded photos.
+
+Link this repository to the Netlify project with its package directory set to the repository root.
+Set `NODE_ENV=production`, `PUBLIC_URL` to the site's HTTPS URL, `UPLOAD_STORAGE=netlify`, and
+`ADMIN_EMAIL`/`ADMIN_PASSWORD` in Netlify's environment variables. Keep passwords and payment keys
+out of source control. Set `DATABASE_URL` to the hosted PostgreSQL connection as an encrypted
+Functions secret. The Netlify Database SDK is also supported when its automatic connection is available.
+
+Use Netlify CLI 27.29 or newer. From the repository's parent directory, run
+`netlify deploy --cwd poster-store --prod`. Netlify applies `netlify/database/migrations/` before publishing;
+the API seeds an empty catalogue and the first admin account on its first request. Existing data is preserved.
+Netlify photo uploads are limited to 4 MB to fit its function payload limit; local uploads allow 20 MB.
+Without Razorpay keys, production checkout offers cash on delivery only.
+
+### Node server
+
 On a server with Node.js and PostgreSQL:
 
 ```

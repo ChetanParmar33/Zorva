@@ -52,12 +52,13 @@ export const store = {
 /* ---- photos ---- */
 
 export const PHOTO_TYPES = 'image/jpeg,image/png,image/webp';
+const MAX_UPLOAD_MB = Number(import.meta.env.VITE_UPLOAD_MAX_MB) || 20;
 
 // check a chosen file and read its size in pixels, before anything is uploaded
 export function readPhoto(file) {
   return new Promise((resolve, reject) => {
     if (!file || !PHOTO_TYPES.split(',').includes(file.type)) return reject(new Error('Use a JPG, PNG or WebP photo.'));
-    if (file.size > 20 * 1024 * 1024) return reject(new Error('That photo is over 20 MB. Choose a smaller one.'));
+    if (file.size > MAX_UPLOAD_MB * 1024 * 1024) return reject(new Error(`That photo is over ${MAX_UPLOAD_MB} MB. Choose a smaller one.`));
     const src = URL.createObjectURL(file);
     const img = new Image();
     img.onload = () => resolve({ file, src, w: img.naturalWidth, h: img.naturalHeight });

@@ -3,7 +3,7 @@ import express from 'express';
 import { existsSync } from 'node:fs';
 import { q } from './db.js';
 import { HttpError } from './http.js';
-import shop, { UPLOAD_DIR } from './routes/shop.js';
+import shop, { UPLOAD_DIR, uploadStore } from './routes/shop.js';
 import admin from './routes/admin.js';
 import { markPaid } from './orders.js';
 import { webhookOk } from './razorpay.js';
@@ -54,7 +54,17 @@ app.use('/api', shop);
 app.use('/api/admin', admin);
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found.' }));
 
-app.use('/uploads', express.static(UPLOAD_DIR, { maxAge: '30d', immutable: true, index: false }));
+if (uploadStore) {
+  app.get('/uploads/:file', async (req, res) => {
+    if (!/^[0-9a-f-]{36}\.(jpg|png|webp)$/.test(req.params.file)) return res.status(404).json({ error: 'Not found.' });
+    const entry = await uploadStore().getWithMetadata(req.params.file, { type: 'arrayBuffer' });
+    if (!entry) return res.status(404).json({ error: 'Not found.' });
+    res.set({ 'Content-Type': entry.metadata.mime, 'Cache-Control': 'public, max-age=2592000, immutable' });
+    res.send(Buffer.from(entry.data));
+  });
+} else {
+  app.use('/uploads', express.static(UPLOAD_DIR, { maxAge: '30d', immutable: true, index: false }));
+}
 
 // the built shop (npm run build); in development Vite serves it instead
 const dist = new URL('../../client/dist/', import.meta.url).pathname;

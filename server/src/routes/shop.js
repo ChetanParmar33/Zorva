@@ -2,6 +2,7 @@
 import express, { Router } from 'express';
 import { randomUUID } from 'node:crypto';
 import { writeFile, mkdir } from 'node:fs/promises';
+import { getStore } from '@netlify/blobs';
 import { q } from '../db.js';
 import { HttpError, isProd, limit, str } from '../http.js';
 import { getPrices } from '../prices.js';
@@ -11,7 +12,8 @@ import { BRAND } from '../../../shared/catalog.js';
 import { PHONE } from '../../../shared/india.js';
 
 export const UPLOAD_DIR = new URL('../../uploads/', import.meta.url).pathname;
-await mkdir(UPLOAD_DIR, { recursive: true });
+export const uploadStore = process.env.UPLOAD_STORAGE === 'netlify' ? () => getStore({ name: 'uploads', consistency: 'strong' }) : null;
+if (!uploadStore) await mkdir(UPLOAD_DIR, { recursive: true });
 
 const MIN = 60_000;
 const r = Router();
@@ -38,7 +40,8 @@ r.post('/uploads', limit('upload', 150, 10 * MIN), express.raw({ type: () => tru
   if (!ext) throw new HttpError(400, 'Use a JPG, PNG or WebP photo.');
   const id = randomUUID();
   const file = `/uploads/${id}.${ext}`;
-  await writeFile(`${UPLOAD_DIR}${id}.${ext}`, req.body);
+  if (uploadStore) await uploadStore().set(`${id}.${ext}`, req.body, { metadata: { mime: MIME[ext] } });
+  else await writeFile(`${UPLOAD_DIR}${id}.${ext}`, req.body);
   await q('insert into upload (id, file, mime, bytes) values ($1, $2, $3, $4)', [id, file, MIME[ext], req.body.length]);
   res.status(201).json({ id, url: file });
 });

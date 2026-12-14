@@ -1,8 +1,16 @@
 import pg from 'pg';
+import { getDatabase } from '@netlify/database';
 
-if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL is not set. Copy .env.example to .env.');
 pg.types.setTypeParser(1082, (v) => v); // dates stay '2026-12-20', never shifted by the time zone
-export const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL, max: 10 });
+let activePool;
+const getPool = () => activePool ??= process.env.DATABASE_URL
+  ? new pg.Pool({ connectionString: process.env.DATABASE_URL, max: 10 })
+  : getDatabase().pool;
+export const pool = {
+  query: (...args) => getPool().query(...args),
+  connect: () => getPool().connect(),
+  end: () => activePool?.end(),
+};
 
 export const q = (text, params) => pool.query(text, params);
 
