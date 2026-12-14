@@ -11,6 +11,15 @@ export const BRAND = {
 
 export const THEMES = {
   motivation: { name: 'Motivation', blurb: 'Words to wake up to' },
+  cricket: { name: 'Cricket', blurb: 'Red balls, stumps and the last over' },
+  football: { name: 'Football', blurb: 'Formations, floodlights and full time' },
+  racing: { name: 'Racing', blurb: 'Circuits, start lights and the final lap' },
+  cars: { name: 'Cars', blurb: 'Coupes, classics and four-by-fours' },
+  bikes: { name: 'Bikes', blurb: 'Cafe racers, cruisers and mountain passes' },
+  gym: { name: 'Gym', blurb: 'Iron, plates and one more rep' },
+  gaming: { name: 'Gaming', blurb: 'Controllers, pixels and press start' },
+  anime: { name: 'Anime', blurb: 'Summer skies, gates and late-night ramen' },
+  cinema: { name: 'Movies & series', blurb: 'Tickets, popcorn and one more episode' },
   drive: { name: 'Drive', blurb: 'Roads, speed and race numbers' },
   space: { name: 'Space', blurb: 'Planets, moons and orbits' },
   divine: { name: 'Divine', blurb: 'Mandalas and Om for the pooja corner' },

@@ -151,7 +151,7 @@ export default function Build() {
           <div className="opt">
             <p className="label">2. Fill every spot</p>
             <div className="builder-tools">
-              <span className="fine">Fill the empty spots with a theme:</span>
+              <span className="fine">Fill the empty spots from a category:</span>
               <div className="chips chips-scroll" role="group" aria-label="Fill empty spots with a theme">
                 {Object.entries(THEMES).map(([k, t]) => <button key={k} type="button" className="chip" onClick={() => fillTheme(k)}>{t.name}</button>)}
               </div>
@@ -196,7 +196,7 @@ export default function Build() {
                 <button type="button" role="tab" aria-selected={tab === 'photo'} onClick={() => setTab('photo')}>Your photo</button>
               </div>
               {tab === 'designs' && (
-                <div className="chips chips-scroll" role="group" aria-label="Theme">
+                <div className="chips chips-scroll" role="group" aria-label="Category">
                   {[['', 'All'], ...Object.entries(THEMES).map(([k, t]) => [k, t.name])].map(([k, label]) => (
                     <button key={k} type="button" className="chip" aria-pressed={pickTheme === k} onClick={() => setPickTheme(k)}>{label}</button>
                   ))}

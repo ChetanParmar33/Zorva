@@ -76,9 +76,9 @@ export default function Shop() {
             </div>
           </div>
           <div>
-            <h2>Theme</h2>
+            <h2>Category</h2>
             <div className="chips" role="group" aria-label="Theme">
-              {[['', 'All themes'], ...Object.entries(THEMES).map(([k, t]) => [k, t.name])].map(([k, label]) => (
+              {[['', 'All categories'], ...Object.entries(THEMES).map(([k, t]) => [k, t.name])].map(([k, label]) => (
                 <button key={k} type="button" className="chip" aria-pressed={theme === k} onClick={() => set('theme', k)}>{label}</button>
               ))}
             </div>
@@ -106,7 +106,7 @@ export default function Shop() {
             {list.length ? list.map((p) => <ProductCard key={p.id} p={p} />) : (
               <div className="empty" style={{ gridColumn: '1/-1' }}>
                 <p className="empty-title">Nothing matches these filters</p>
-                <p>Try another theme, raise the price limit, or clear the filters.</p>
+                <p>Try another category, raise the price limit, or clear the filters.</p>
                 <button type="button" className="btn btn-dark" onClick={reset}>Clear all filters</button>
               </div>
             )}

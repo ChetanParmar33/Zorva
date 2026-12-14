@@ -29,7 +29,7 @@ export default function Home() {
           <li>Free replacement if it arrives damaged</li>
         </ul>
       </section>
-      <Moods posters={posters} />
+      <Categories posters={posters} />
       <Packs />
       <Builder posters={posters} />
       <section className="band duo-band" aria-label="Frames and split posters">
@@ -117,38 +117,32 @@ function Hero({ posters }) {
   );
 }
 
-/* ---- the themes as a big index; pointing at one fans out its posters ---- */
+/* ---- every category as a small wall with three of its posters on it ---- */
 
-function Moods({ posters }) {
-  const keys = Object.keys(THEMES);
-  const [mood, setMood] = useState(keys[0]);
-  const own = (k) => posters.filter((p) => p.theme === k);
+function Categories({ posters }) {
+  const { catalog } = useStore();
   return (
-    <section className="band moods" aria-labelledby="moods-title">
-      <div className="wrap moods-grid">
-        <div className="moods-side">
-          <h2 id="moods-title">Start with a mood</h2>
-          <p className="lede">Every design is our own, printed in four sizes from A5 to 13 × 19 inches.</p>
-          <div className="mood-preview" aria-hidden="true">
-            <div className="mood-fan" key={mood}>{own(mood).slice(0, 3).map((p, i) => <Paper key={p.id} p={p} style={{ '--i': i }} />)}</div>
+    <section className="band cats-band" aria-labelledby="cats-title">
+      <div className="wrap">
+        <div className="sec-head">
+          <div>
+            <h2 id="cats-title">What are you into?</h2>
+            <p className="lede">Every design is our own, printed in four sizes from A5 to 13 × 19 inches.</p>
           </div>
+          <Link className="see-all" to="/shop">See all designs</Link>
         </div>
-        <ul className="mood-list">
-          {keys.map((k) => {
-            const list = own(k);
-            return (
-              <li key={k}>
-                <Link className="mood" to={`/shop?theme=${k}`} data-on={k === mood || undefined}
-                  onPointerEnter={() => setMood(k)} onFocus={() => setMood(k)}>
-                  <span className="mood-name">{THEMES[k].name}</span>
-                  <span className="mood-blurb">{THEMES[k].blurb}</span>
-                  <span className="mood-n">{list.length} designs</span>
-                  <span className="mood-thumbs" aria-hidden="true">{list.slice(0, 3).map((p) => <Paper key={p.id} p={p} />)}</span>
-                  <Icon name="arrow" size={26} />
-                </Link>
-              </li>
-            );
-          })}
+        <ul className="cats">
+          {Object.entries(THEMES).map(([k, t]) => (
+            <li key={k}>
+              <Link className="cat" to={`/shop?theme=${k}`}>
+                <span className="cat-wall" aria-hidden="true">
+                  {posters.filter((p) => p.theme === k).slice(0, 3).map((p) => <Paper key={p.id} p={p} />)}
+                </span>
+                <span className="cat-name">{t.name}</span>
+                <span className="cat-n">{catalog.products.filter((p) => p.theme === k).length} designs</span>
+              </Link>
+            </li>
+          ))}
         </ul>
       </div>
     </section>
