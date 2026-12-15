@@ -190,16 +190,16 @@ const framed = FRAMED.map((pid, i) => {
 // posters printed from image files (assets/posters/), shown from their WebP copies
 const photos = PHOTO_POSTERS.map(([id, theme, name, image], i) => ({ id, type: 'poster', theme, name, image, sold: rank(200 + i) }));
 
-let added = 0;
+// one statement: on Netlify this runs inside the first request after a deploy, which must not time out
 const all = [...posters, ...splits, ...packs, ...framed, ...photos];
-for (const [i, p] of all.entries()) {
-  const r = await q(
-    `insert into product (id, type, theme, name, art, image, pieces, layout, fills, frame, sold, created_at)
-     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, now() - make_interval(mins => $12)) on conflict (id) do nothing`,
-    [p.id, p.type, p.theme, p.name, p.art ?? null, p.image ?? null, p.pieces ?? null, p.layout ?? null, p.fills ?? null, p.frame ?? null, p.sold, all.length - i],
-  );
-  added += r.rowCount;
-}
+const { rowCount: added } = await q(
+  `insert into product (id, type, theme, name, art, image, pieces, layout, fills, frame, sold, created_at)
+   select id, type, theme, name, art, image, pieces, layout, fills, frame, sold, now() - make_interval(mins => age)
+   from jsonb_to_recordset($1::jsonb) as p(id text, type text, theme text, name text, art jsonb, image text,
+     pieces int, layout text, fills text[], frame text, sold int, age int)
+   on conflict (id) do nothing`,
+  [JSON.stringify(all.map((p, i) => ({ ...p, age: all.length - i })))],
+);
 console.log(`Products: ${added} added.`);
 
 const email = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
