@@ -5,6 +5,8 @@
 
 [build.environment]
   NODE_VERSION = "24"
+  # the site sets NODE_ENV=production, which skips devDependencies; the build needs vite
+  NPM_FLAGS = "--include=dev"
   VITE_UPLOAD_MAX_MB = "4"
 
 [functions]
