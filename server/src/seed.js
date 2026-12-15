@@ -3,6 +3,7 @@
 import { pool, q } from './db.js';
 import { layoutGeom, themeFill, FRAMES } from '../../shared/catalog.js';
 import { hashPassword } from './auth.js';
+import { PHOTO_POSTERS } from './photo-posters.js';
 
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
@@ -186,12 +187,16 @@ const framed = FRAMED.map((pid, i) => {
   return { id: `framed-${pid}`, type: 'framed', theme: p.theme, name: `${p.name}, framed`, frame: FRAMES[i % FRAMES.length].id, sold: rank(90 + i), art: { ...p.art, seed: pid } };
 });
 
+// posters printed from image files (assets/posters/), shown from their WebP copies
+const photos = PHOTO_POSTERS.map(([id, theme, name, image], i) => ({ id, type: 'poster', theme, name, image, sold: rank(200 + i) }));
+
 let added = 0;
-for (const [i, p] of [...posters, ...splits, ...packs, ...framed].entries()) {
+const all = [...posters, ...splits, ...packs, ...framed, ...photos];
+for (const [i, p] of all.entries()) {
   const r = await q(
-    `insert into product (id, type, theme, name, art, pieces, layout, fills, frame, sold, created_at)
-     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, now() - make_interval(mins => $11)) on conflict (id) do nothing`,
-    [p.id, p.type, p.theme, p.name, p.art ?? null, p.pieces ?? null, p.layout ?? null, p.fills ?? null, p.frame ?? null, p.sold, 1000 - i],
+    `insert into product (id, type, theme, name, art, image, pieces, layout, fills, frame, sold, created_at)
+     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, now() - make_interval(mins => $12)) on conflict (id) do nothing`,
+    [p.id, p.type, p.theme, p.name, p.art ?? null, p.image ?? null, p.pieces ?? null, p.layout ?? null, p.fills ?? null, p.frame ?? null, p.sold, all.length - i],
   );
   added += r.rowCount;
 }

@@ -109,6 +109,20 @@ Back up the database and the `server/uploads/` folder: customer photos live ther
   uploaded image of the artwork at print size.
 - **Colours and fonts:** the variables at the top of `client/src/style.css`.
 
+## Image posters
+
+1630 posters in 16 categories are printed from image files rather than drawn in code:
+
+- `assets/posters/<category>/`: the original files, to print from. Each folder's `sources.json` lists
+  every file with the Pinterest pin it came from.
+- `client/public/posters/<category>/`: 1000px WebP copies of the same files, which the shop shows.
+- `server/src/photo-posters.js`: one product for each, named `SUBJECT | SERIES #NN | CATEGORY POSTERS`.
+
+`npm run db:seed` adds them, and Netlify adds them on the first request after a deploy.
+
+These designs belong to their artists. Get each artist's permission (the pin link is in `sources.json`)
+before selling them. Team logos, F1 liveries and film posters also need the rights holder's licence.
+
 ## What is not built yet
 
 - Customer accounts and sign-in (orders are tracked with the order number and mobile number)

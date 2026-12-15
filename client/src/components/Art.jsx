@@ -12,7 +12,7 @@ import { Icon } from './Ui.jsx';
 export function Pane({ as: Tag = 'div', className, p, img, panel, W, ...rest }) {
   const html = useMemo(() => (p && !p.image && !img ? posterSVG(p, { W, panel }) : null), [p, img, W, panel?.x]); // eslint-disable-line react-hooks/exhaustive-deps
   if (html) return <Tag className={className} {...rest} dangerouslySetInnerHTML={{ __html: html }} />;
-  return <Tag className={className} {...rest}>{img || <img src={p.image} alt="" style={panel?.imgStyle} />}</Tag>;
+  return <Tag className={className} {...rest}>{img || <img src={p.image} alt="" loading="lazy" decoding="async" style={panel?.imgStyle} />}</Tag>;
 }
 
 export const Paper = (props) => <Pane className="paper" {...props} />;
