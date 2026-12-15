@@ -1,7 +1,7 @@
-// Fills an empty shop: the starting designs, wall packs and framed posters, and the first admin account.
+// Fills an empty shop: the image posters with the split sets, wall packs and framed posters made from them, and the first admin account.
 // Safe to run again: existing products and accounts are left as they are.
 import { pool, q } from './db.js';
-import { layoutGeom, themeFill, FRAMES } from '../../shared/catalog.js';
+import { layoutGeom, themeFill, spread, FRAMES, THEMES } from '../../shared/catalog.js';
 import { hashPassword } from './auth.js';
 import { PHOTO_POSTERS } from './photo-posters.js';
 
@@ -187,11 +187,30 @@ const framed = FRAMED.map((pid, i) => {
   return { id: `framed-${pid}`, type: 'framed', theme: p.theme, name: `${p.name}, framed`, frame: FRAMES[i % FRAMES.length].id, sold: rank(90 + i), art: { ...p.art, seed: pid } };
 });
 
-// posters printed from image files (assets/posters/), shown from their WebP copies
+// posters printed from image files (assets/posters/), shown from their WebP copies, and the sets made from them
 const photos = PHOTO_POSTERS.map(([id, theme, name, image], i) => ({ id, type: 'poster', theme, name, image, sold: rank(200 + i) }));
+const subject = (p) => p.name.split(' | ')[0];
+// the landscape ones, wide enough to cut into three panels
+const WIDE = ['coastal-road-road-culture-02', 'outrun-sunset-road-culture-02', 'retro-gas-station-road-culture-04', 'vintage-car-ads-road-culture-04',
+  'moonlit-village-calm-places-02', 'kerala-mural-divine-art-01', 'horn-ok-please-retro-vibes-01'];
+const photoSplits = WIDE.map((pid, i) => {
+  const p = photos.find((x) => x.id === pid);
+  const name = `${subject(p)} | SPLIT POSTER | 3 PIECE SET`;
+  return { id: slug(name), type: 'split', theme: p.theme, name, image: p.image, pieces: 3, sold: rank(300 + i) };
+});
+const photoPacks = PACK_SPECS.map(([name, theme, layout], i) => {
+  const n = layoutGeom(layout).slots.length;
+  const full = `${name.replace(/ Wall$/, '').toUpperCase()} | WALL SETUP PACK | ${n} PIECE SET`;
+  return { id: slug(full), type: 'pack', theme, name: full, layout, fills: themeFill(photos, theme, n, i % 2), sold: rank(320 + i) };
+});
+const photoFramed = Object.keys(THEMES).flatMap((t) => spread(photos.filter((p) => p.theme === t)).slice(0, 2)).map((p, i) => ({
+  id: `framed-${p.id}`, type: 'framed', theme: p.theme, name: p.name.replace(/\| ([^|]+) POSTERS$/, '| FRAMED $1 POSTER'),
+  image: p.image, frame: FRAMES[i % FRAMES.length].id, sold: rank(340 + i),
+}));
 
 // one statement: on Netlify this runs inside the first request after a deploy, which must not time out
-const all = [...posters, ...splits, ...packs, ...framed, ...photos];
+const drawn = [...posters, ...splits, ...packs, ...framed];
+const all = [...drawn, ...photos, ...photoSplits, ...photoPacks, ...photoFramed];
 const { rowCount: added } = await q(
   `insert into product (id, type, theme, name, art, image, pieces, layout, fills, frame, sold, created_at)
    select id, type, theme, name, art, image, pieces, layout, fills, frame, sold, now() - make_interval(mins => age)
@@ -201,6 +220,8 @@ const { rowCount: added } = await q(
   [JSON.stringify(all.map((p, i) => ({ ...p, age: all.length - i })))],
 );
 console.log(`Products: ${added} added.`);
+// the designs drawn in code stay in the database, hidden (Admin can show them again): the shop sells the image posters
+await q('update product set active = false where active and id = any($1)', [drawn.map((p) => p.id)]);
 
 const email = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
 const password = process.env.ADMIN_PASSWORD || '';

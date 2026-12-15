@@ -63,7 +63,7 @@ test('a cash on delivery order: priced by the server, tracked by number and phon
   const up = (await call('/uploads', { method: 'POST', raw: JPEG })).body;
   uploaded.push(up.id);
   const lines = [
-    { kind: 'poster', productId: 'tide', size: 'A3', frame: 'oak', mat: true, qty: 1 },
+    { kind: 'poster', productId: 'toyota-gr-supra-mk5-car-icons-01', size: 'A3', frame: 'oak', mat: true, qty: 1 },
     { kind: 'photo-frame', uploadId: up.id, url: '/uploads/00000000-0000-0000-0000-000000000000.jpg', size: 'A4', frame: 'black', mat: false, orientation: 'portrait', qty: 1 },
   ];
   const total = totalFor(lines, 'cod');
@@ -90,7 +90,7 @@ test('a cash on delivery order: priced by the server, tracked by number and phon
 });
 
 test('an online order waits for payment until it is confirmed', async () => {
-  const lines = [{ kind: 'pack', productId: 'calm-bedroom-wall', qty: 1 }];
+  const lines = [{ kind: 'pack', productId: 'calm-bedroom-wall-setup-pack-5-piece-set', qty: 1 }];
   const res = await call('/orders', { method: 'POST', body: { lines, pay: 'online', address: ADDRESS, expectedTotal: totalFor(lines, 'online') } });
   assert.equal(res.status, 201);
   made.push(res.body.number);

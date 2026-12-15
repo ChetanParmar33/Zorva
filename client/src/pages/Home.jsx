@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { THEMES, LAYOUTS, FRAMES, SAMPLE_PHOTOS, layoutGeom, cmToFt, themeFill } from '@shared/catalog.js';
+import { THEMES, LAYOUTS, FRAMES, SAMPLE_PHOTOS, layoutGeom, cmToFt, themeFill, spread } from '@shared/catalog.js';
 import { useStore } from '../store.jsx';
 import { money } from '../lib.js';
 import { Icon, Radios, useInView } from '../components/Ui.jsx';
@@ -127,7 +127,7 @@ function Categories({ posters }) {
         <div className="sec-head">
           <div>
             <h2 id="cats-title">What are you into?</h2>
-            <p className="lede">Every design is our own, printed in four sizes from A5 to 13 × 19 inches.</p>
+            <p className="lede">Every design in four sizes, from A5 to 13 × 19 inches, on 300 GSM matte paper.</p>
           </div>
           <Link className="see-all" to="/shop">See all designs</Link>
         </div>
@@ -136,7 +136,7 @@ function Categories({ posters }) {
             <li key={k}>
               <Link className="cat" to={`/shop?theme=${k}`}>
                 <span className="cat-wall" aria-hidden="true">
-                  {posters.filter((p) => p.theme === k).slice(0, 3).map((p) => <Paper key={p.id} p={p} />)}
+                  {spread(posters.filter((p) => p.theme === k)).slice(0, 3).map((p) => <Paper key={p.id} p={p} />)}
                 </span>
                 <span className="cat-name">{t.name}</span>
                 <span className="cat-n">{catalog.products.filter((p) => p.theme === k).length} designs</span>
@@ -255,7 +255,7 @@ function Frames({ posters }) {
   const [frame, setFrame] = useState('oak');
   const [mat, setMat] = useState(true);
   const ref = useRef();
-  const p = find('sunset-1984') || posters[0];
+  const p = find('toyota-gr-supra-mk5-car-icons-01') || posters[0];
   const tilt = (e) => {
     if (e.pointerType !== 'mouse' || reduced()) return;
     const r = ref.current.getBoundingClientRect();
@@ -303,8 +303,8 @@ function Splits() {
       <div className="duo-copy">
         <h2 id="splits-title">One picture, cut into panels</h2>
         <p>Each panel is its own sheet. Hang them 1.5 cm apart and the picture carries on across the gaps.</p>
-        <Radios className="seg seg-dark" aria-label="Number of panels" value={n} onChange={setN}
-          items={counts.map((c) => ({ value: c, content: `${c} panels` }))} />
+        {counts.length > 1 && <Radios className="seg seg-dark" aria-label="Number of panels" value={n} onChange={setN}
+          items={counts.map((c) => ({ value: c, content: `${c} panels` }))} />}
         <p className="fine">{p.name}, from {money(cardPrice(p, catalog.prices, find).price)} for the set.</p>
         <div className="cta-row"><Link className="btn btn-light" to="/shop?type=split">Shop split posters</Link></div>
       </div>

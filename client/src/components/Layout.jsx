@@ -184,7 +184,7 @@ export default function Layout() {
           <div><h2>Talk to us</h2><p><a href={`mailto:${BRAND.email}`}>{BRAND.email}</a><br /><a href={`tel:${BRAND.phone.replace(/\s/g, '')}`}>{BRAND.phone}</a><br />{BRAND.hours}</p></div>
         </div>
         </div></div>
-        <div className="wrap foot-note"><p>© {new Date().getFullYear()} {BRAND.name}. All designs are our own.</p><p>Printed to order, one wall at a time.</p></div>
+        <div className="wrap foot-note"><p>© {new Date().getFullYear()} {BRAND.name}.</p><p>Printed to order, one wall at a time.</p></div>
       </footer>
 
       {catalog && <CartDrawer />}

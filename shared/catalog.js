@@ -132,9 +132,18 @@ export const STATUS_LABEL = {
 // the sample photos that ship with the store, for people who want to try the tools
 export const SAMPLE_PHOTOS = ['p64', 'p65', 'p91', 'p103', 'p49', 'p110', 'p76', 'p82', 'p29', 'p58', 'p111', 'p42'].map((n) => `/samples/${n}.jpg`);
 
+// one poster of every subject before any repeats (in "SUBJECT | SERIES #NN | ..." the subject comes first)
+export function spread(posters) {
+  const seen = new Map();
+  return posters
+    .map((p) => { const k = p.name.split(' | ')[0]; seen.set(k, (seen.get(k) || 0) + 1); return [seen.get(k), p]; })
+    .sort((a, b) => a[0] - b[0])
+    .map(([, p]) => p);
+}
+
 // posters for a theme, topped up from the minimal ones and then the rest, so any layout can be filled
 export function themeFill(posters, theme, n, offset = 0) {
-  const own = posters.filter((p) => p.theme === theme);
+  const own = spread(posters.filter((p) => p.theme === theme));
   const minimal = posters.filter((p) => p.theme !== theme && p.theme === 'minimal');
   const rest = posters.filter((p) => p.theme !== theme && p.theme !== 'minimal');
   const pool = own.concat(minimal, rest);

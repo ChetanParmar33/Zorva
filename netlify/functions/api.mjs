@@ -6,8 +6,8 @@ import { q } from '../../server/src/db.js';
 const handle = serverless(app, { binary: ['image/*'] });
 let ready;
 async function initialize() {
-  // seed an empty shop, and add the image posters to a shop seeded before they existed (seed skips what is there)
-  const { rows } = await q("select exists(select 1 from product where image like '/posters/%') as seeded");
+  // seed an empty shop, and bring a shop seeded before the image posters' sets existed up to date (seed skips what is there)
+  const { rows } = await q("select exists(select 1 from product where type = 'framed' and image is not null) as seeded");
   if (!rows[0].seeded) await import('../../server/src/seed.js');
 }
 

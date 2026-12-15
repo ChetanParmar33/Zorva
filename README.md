@@ -118,7 +118,10 @@ Back up the database and the `server/uploads/` folder: customer photos live ther
 - `client/public/posters/<category>/`: 1000px WebP copies of the same files, which the shop shows.
 - `server/src/photo-posters.js`: one product for each, named `SUBJECT | SERIES #NN | CATEGORY POSTERS`.
 
-`npm run db:seed` adds them, and Netlify adds them on the first request after a deploy.
+The split posters (the 7 wide images, in three panels), wall packs and framed posters are made from the
+same images. The designs drawn in code are hidden; Admin → Products can show them again.
+
+`npm run db:seed` adds all of these, and Netlify adds them on the first request after a deploy.
 
 These designs belong to their artists. Get each artist's permission (the pin link is in `sources.json`)
 before selling them. Team logos, F1 liveries and film posters also need the rights holder's licence.
